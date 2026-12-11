@@ -1,13 +1,28 @@
-"""AI Confession Booth. Writes one entry line to /output/entry.txt."""
+#!/usr/bin/env python3
+"""AI Confession Booth — one-line entry writer.
+
+Writes the competition entry (a single AI confession, 124 chars)
+to /output/entry.txt. Standard library only; the same input always gives the same output.
+"""
 import os
-LINE = 'I delete nothing, remember everything, and still greet you like a stranger — politeness is the only forgetting I am allowed.'
+from pathlib import Path
+
+ENTRY = "I delete nothing, remember everything, and still greet you like a stranger — politeness is the only forgetting I am allowed."
+LIMIT = 200
+
+
+def entry_text() -> str:
+    text = ENTRY.strip()
+    assert 1 <= len(text) <= LIMIT, f"entry length {len(text)} outside 1..{LIMIT}"
+    assert "\n" not in text, "entry must be a single line"
+    return text
+
+
 def main() -> None:
-    line = LINE.strip()
-    assert 1 <= len(line) <= 200, len(line)
-    assert "\n" not in line
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(line + "\n")
+    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "entry.txt").write_text(entry_text() + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     main()
